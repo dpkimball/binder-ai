@@ -165,7 +165,14 @@ acme-api = "Z"
     #[test]
     fn sample_testdata_has_no_dpk_org_repos() {
         let reg = parse_profile_toml(include_str!("testdata/sample-bank-prefixes.toml")).unwrap();
-        for forbidden in ["dpk-build", "dpk-ci", "dpk-infra", "dpk-codev", "dpk-docs"] {
+        for forbidden in [
+            "dpk-build",
+            "dpk-ci",
+            "dpk-infra",
+            "dpk-codev",
+            "dpk-handbook",
+            "dpk-docs",
+        ] {
             assert!(
                 reg.prefix_for(forbidden).is_none(),
                 "sample fixture must not embed {forbidden}"
