@@ -361,7 +361,10 @@ fn refresh_gate_from_env() -> RefreshGate {
         env::var("REFRESH_TRIGGER_ENABLED").ok().as_deref(),
         Some("1") | Some("true") | Some("TRUE")
     );
-    let token = env::var("REFRESH_TRIGGER_TOKEN").unwrap_or_default();
+    let token = env::var("REFRESH_TRIGGER_TOKEN")
+        .unwrap_or_default()
+        .trim()
+        .to_string();
     let allowlist = env::var("REFRESH_REPO_ALLOWLIST")
         .unwrap_or_default()
         .split(',')
@@ -394,7 +397,7 @@ fn authorize_refresh(gate: &RefreshGate, presented: Option<&str>) -> Result<(), 
         return Err(StatusCode::SERVICE_UNAVAILABLE);
     }
     match presented {
-        Some(token) if tokens_equal(token, &gate.token) => Ok(()),
+        Some(token) if tokens_equal(token.trim(), gate.token.trim()) => Ok(()),
         _ => Err(StatusCode::UNAUTHORIZED),
     }
 }
@@ -1391,6 +1394,17 @@ mod tests {
         let unavailable =
             apply_refresh(&dir, &unset, Some("secret-token"), "codeintel").unwrap_err();
         assert_eq!(unavailable.0, StatusCode::SERVICE_UNAVAILABLE);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn refresh_accepts_token_with_surrounding_whitespace() {
+        let dir = std::env::temp_dir().join(format!("refresh-trim-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let g = gate("secret-token\n", &["codeintel"]);
+        let queued = apply_refresh(&dir, &g, Some("secret-token"), "codeintel").unwrap();
+        assert_eq!(queued, "codeintel");
+        assert!(dir.join("refresh-queue").join("codeintel").exists());
         let _ = std::fs::remove_dir_all(&dir);
     }
 
