@@ -33,7 +33,7 @@ pub struct GeneratedEdits {
     pub summary: String,
 }
 
-/// Local models (mistral) cannot emit six full-file replacements in one
+/// Local models (gpt-oss:20b) cannot emit six full-file replacements in one
 /// JSON object. Ask for one inspect-set file at a time.
 pub async fn implement(
     ai: &AiClient,
@@ -426,7 +426,7 @@ mod tests {
             .push_chat(assistant("{}"))
             .push_chat(assistant(r#"{"edits":[]}"#));
         let ai = AiClient::builder()
-            .llm(llm(scripted, Provider::Ollama, "mistral"))
+            .llm(llm(scripted, Provider::Ollama, "gpt-oss:20b"))
             .build();
         let issue = Issue::new("docs: fix naming", "Align CLAUDE.md");
         let plan = ImplementationPlan {
@@ -446,7 +446,7 @@ mod tests {
             "{\"edits\":[{\"path\":\"CLAUDE.md\",\"contents\":\"# old\\n\"},{\"path\":\"README.md\",\"contents\":\"leaked\\n\"}]}",
         ));
         let ai = AiClient::builder()
-            .llm(llm(scripted, Provider::Ollama, "mistral"))
+            .llm(llm(scripted, Provider::Ollama, "gpt-oss:20b"))
             .build();
         let issue = Issue::new("docs: fix naming", "Align CLAUDE.md");
         let plan = ImplementationPlan {
@@ -469,7 +469,7 @@ mod tests {
             "{\"edits\":[{\"path\":\"CLAUDE.md\",\"contents\":\"# new\\n\"},{\"path\":\"src/lib.rs\",\"contents\":\"fn leaked() {}\\n\"}]}",
         ));
         let ai = AiClient::builder()
-            .llm(llm(scripted, Provider::Ollama, "mistral"))
+            .llm(llm(scripted, Provider::Ollama, "gpt-oss:20b"))
             .build();
         let issue = Issue::new("docs: fix naming", "Align CLAUDE.md");
         let plan = ImplementationPlan {
@@ -492,7 +492,7 @@ mod tests {
             "{\"edits\":[{\"path\":\"src/lib.rs\",\"contents\":\"fn x() { }\\n\"},{\"path\":\"Cargo.lock\",\"contents\":\"rewritten\\n\"}]}",
         ));
         let ai = AiClient::builder()
-            .llm(llm(scripted, Provider::Ollama, "mistral"))
+            .llm(llm(scripted, Provider::Ollama, "gpt-oss:20b"))
             .build();
         let issue = Issue::new("feat: tweak lib", "code");
         let plan = ImplementationPlan {
@@ -515,7 +515,7 @@ mod tests {
             "{\"path\":\"CLAUDE.md\",\"contents\":\"# new\\n\"}",
         ));
         let ai = AiClient::builder()
-            .llm(llm(scripted, Provider::Ollama, "mistral"))
+            .llm(llm(scripted, Provider::Ollama, "gpt-oss:20b"))
             .build();
         let issue = Issue::new("docs: fix naming", "Align CLAUDE.md");
         let plan = ImplementationPlan {
@@ -535,7 +535,7 @@ mod tests {
             "```json\n{\"path\":\"CLAUDE.md\",\"contents\":\"# new\\n\"}\n```",
         ));
         let ai = AiClient::builder()
-            .llm(llm(scripted, Provider::Ollama, "mistral"))
+            .llm(llm(scripted, Provider::Ollama, "gpt-oss:20b"))
             .build();
         let issue = Issue::new("docs: fix naming", "Align CLAUDE.md");
         let plan = ImplementationPlan::default();
